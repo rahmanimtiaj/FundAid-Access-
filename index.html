@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Member Access</title>
+<style>
+body{margin:0;font-family:Arial;background:linear-gradient(-45deg,#6a11cb,#2575fc,#00c9a7,#ff6a00);background-size:400% 400%;animation:bg 12s ease infinite;display:flex;justify-content:center;align-items:center;height:100vh}
+@keyframes bg{0%{background-position:0 50%}50%{background-position:100% 50%}100%{background-position:0 50%}}
+.card{width:380px;max-width:92%;background:rgba(255,255,255,.16);backdrop-filter:blur(14px);padding:24px;border-radius:18px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+input,button{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:none;box-sizing:border-box}
+button{background:linear-gradient(90deg,#ff8a00,#e52e71);color:#fff;font-weight:bold;cursor:pointer}
+#member,#lock{display:none}.warn{color:#ffe082}.ok{color:#a8ffb0}
+</style></head><body>
+<div class='card'>
+<div id='login'>
+<h2>Who are you?</h2>
+<input id='name' placeholder='Enter full name'>
+<button id='btn'>Continue</button>
+<p id='msg'></p>
+<p class='warn'>⚠ After viewing, the access will be locked for 7 days.</p>
+</div>
+<div id='lock'>
+<h2>Access Locked</h2><p id='count'></p>
+</div>
+<div id='member'>
+<h2 id='pname'></h2>
+<p>Username: <span id='uname'></span></p>
+<p>Password: <span id='pwd'></span></p>
+<button id='copyU'>Copy Username</button>
+<button id='copyP'>Copy Password</button>
+
+<p id='copyMsg' class='ok'></p>
+</div></div>
+<script>
+const WEEK=7*24*60*60*1000;
+const DB={
+"safiqurrahman":["Safiqur Rahman","safiqurrahman","safiqur1355"],
+"nurunnahar":["Nurun Nahar","nurunnahar","nahar4468"],
+"sumaiyajahan":["Sumaiya Jahan","sumaiyajahan","jahan5054"],
+"redwanislam":["Redwan Islam","redwanislam","redwan6969"],
+"selinaakter":["Selina Akter","selinaakter","selina452"],
+"sahadatsahed":["Sahadat Sahed","sahadat","sahed136"],
+"salmaakter":["Salma Akter","salmaakter","salma111"],
+"mahfuzalam":["Mahfuz Alam","mahfuzalam","mahfuz81"],
+"nurulislam":["Nurul Islam","nurulislam","nurul25"]
+};
+const $=id=>document.getElementById(id);
+function norm(s){return s.toLowerCase().replace(/\s+/g,"");}
+function startLockScreen(){
+ $('login').style.display='none';$('member').style.display='none';$('lock').style.display='block';
+ function update(){
+ let t=parseInt(localStorage.getItem('GLOBAL_LOCK')||0);
+ let r=WEEK-(Date.now()-t);
+ if(r<=0){localStorage.removeItem('GLOBAL_LOCK');location.reload();return;}
+ let d=Math.floor(r/86400000),h=Math.floor(r%86400000/3600000),m=Math.floor(r%3600000/60000),s=Math.floor(r%60000/1000);
+ $('count').textContent=`Remaining: ${d}d ${h}h ${m}m ${s}s`;
+ }
+ update();setInterval(update,1000);
+}
+window.addEventListener('load',()=>{
+ let t=parseInt(localStorage.getItem('GLOBAL_LOCK')||0);
+ if(t && Date.now()-t<WEEK){startLockScreen();}
+});
+$('btn').addEventListener('click',()=>{
+ let t=parseInt(localStorage.getItem('GLOBAL_LOCK')||0);
+ if(t && Date.now()-t<WEEK){startLockScreen();return;}
+ let key=norm($('name').value.trim());
+ if(!DB[key]){$('msg').textContent="Name not found.";return;}
+ localStorage.setItem('GLOBAL_LOCK',Date.now().toString());
+ $('login').style.display='none';$('member').style.display='block';
+ $('pname').textContent=DB[key][0];
+ $('uname').textContent=DB[key][1];
+ $('pwd').textContent=DB[key][2];
+});
+$('copyU').onclick=()=>navigator.clipboard.writeText($('uname').textContent).then(()=>$('copyMsg').textContent='✓ Username copied successfully.');
+$('copyP').onclick=()=>navigator.clipboard.writeText($('pwd').textContent).then(()=>$('copyMsg').textContent='✓ Password copied successfully.');
+</script></body></html>
